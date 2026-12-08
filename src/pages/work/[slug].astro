@@ -1,0 +1,204 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import ArtImage from '../../components/ArtImage.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  CATEGORY_LABELS,
+  formatArtworkDate,
+  sortArtworks,
+} from '../../lib/artworks';
+import { buildCloudinaryOgUrl } from '../../lib/cloudinary';
+
+export async function getStaticPaths() {
+  const entries = sortArtworks(await getCollection('artworks'));
+
+  return entries.map((entry, index) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      prevEntry: index > 0 ? entries[index - 1] : null,
+      nextEntry: index < entries.length - 1 ? entries[index + 1] : null,
+    },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'artworks'>;
+  prevEntry: CollectionEntry<'artworks'> | null;
+  nextEntry: CollectionEntry<'artworks'> | null;
+}
+
+const { entry, prevEntry, nextEntry } = Astro.props;
+const { Content } = await render(entry);
+const {
+  title,
+  date,
+  category,
+  tags,
+  cloudinaryId,
+  width,
+  height,
+  alt,
+  tools,
+} = entry.data;
+
+const categoryLabel = CATEGORY_LABELS[category];
+const formattedDate = formatArtworkDate(date);
+const ogImage = buildCloudinaryOgUrl(cloudinaryId);
+const pageDescription = `${title} — ${categoryLabel} by Illumitree (${formattedDate}). Tools: ${tools.join(', ')}.`;
+const hasBody = Boolean(entry.body && entry.body.trim().length > 0);
+---
+
+<BaseLayout
+  title={`${title} — Illumitree`}
+  description={pageDescription}
+  ogImage={ogImage}
+  ogImageAlt={alt}
+  ogType="article"
+>
+  <article class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+    <div class="mb-6 flex items-center justify-between gap-4">
+      <a
+        href="/"
+        class="inline-flex items-center gap-2 text-sm font-medium text-ink-muted transition-colors hover:text-ink"
+      >
+        <span aria-hidden="true">&larr;</span>
+        <span>Back to Gallery</span>
+      </a>
+
+      <a
+        href={`/?category=${category}`}
+        class="rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-ink-muted transition-colors hover:border-ink-muted hover:text-ink"
+      >
+        {categoryLabel}
+      </a>
+    </div>
+
+    <figure class="overflow-hidden rounded-lg border border-border bg-surface">
+      <ArtImage
+        cloudinaryId={cloudinaryId}
+        width={width}
+        height={height}
+        alt={alt}
+        defaultWidth={1600}
+        sizes="(min-width: 1280px) 1152px, (min-width: 640px) calc(100vw - 3rem), calc(100vw - 2rem)"
+        loading="eager"
+        fit="contain"
+        transitionName={`artwork-${entry.id}`}
+        class="max-h-[82vh]"
+      />
+    </figure>
+
+    <div class="mt-8 grid gap-8 lg:grid-cols-12">
+      <div class="lg:col-span-8">
+        <h1 class="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+          {title}
+        </h1>
+        <p class="mt-2 text-sm text-ink-muted">
+          <time datetime={date.toISOString()}>{formattedDate}</time>
+          <span class="mx-2" aria-hidden="true">&middot;</span>
+          <span>{categoryLabel}</span>
+        </p>
+
+        {
+          hasBody && (
+            <div class="mt-6 space-y-4 text-sm leading-relaxed text-ink-muted [&_li]:ml-5 [&_li]:list-disc [&_strong]:font-medium [&_strong]:text-ink">
+              <Content />
+            </div>
+          )
+        }
+      </div>
+
+      <aside class="space-y-6 border-t border-border pt-6 lg:col-span-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+        <div>
+          <h2 class="text-xs font-medium tracking-wider text-ink-muted uppercase">
+            Tools Used
+          </h2>
+          <ul class="mt-2 flex flex-wrap gap-2">
+            {
+              tools.map((tool) => (
+                <li class="rounded-md border border-border bg-surface px-2.5 py-1 text-xs font-medium text-ink">
+                  {tool}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="text-xs font-medium tracking-wider text-ink-muted uppercase">
+            Tags
+          </h2>
+          <ul class="mt-2 flex flex-wrap gap-1.5">
+            {
+              tags.map((tag) => (
+                <li>
+                  <a
+                    href={`/?tag=${encodeURIComponent(tag)}`}
+                    class="inline-block rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs text-ink-muted transition-colors hover:border-ink-muted hover:text-ink"
+                  >
+                    #{tag}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="text-xs font-medium tracking-wider text-ink-muted uppercase">
+            Dimensions
+          </h2>
+          <p class="mt-1 font-mono text-xs text-ink-muted">
+            {width} &times; {height} px
+          </p>
+        </div>
+
+        <div class="pt-2">
+          <a
+            href="/commissions"
+            class="inline-flex w-full items-center justify-center rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-hover"
+          >
+            Inquire About a Commission
+          </a>
+        </div>
+      </aside>
+    </div>
+
+    {
+      (prevEntry || nextEntry) && (
+        <nav
+          aria-label="Adjacent artworks"
+          class="mt-12 grid grid-cols-1 gap-4 border-t border-border pt-8 sm:grid-cols-2"
+        >
+          <div>
+            {prevEntry && (
+              <a
+                href={`/work/${prevEntry.id}`}
+                class="group block rounded-lg border border-border bg-surface p-4 transition-colors hover:border-ink-muted"
+              >
+                <span class="text-xs font-medium text-ink-muted">&larr; Previous</span>
+                <p class="mt-1 text-sm font-medium text-ink group-hover:underline">
+                  {prevEntry.data.title}
+                </p>
+              </a>
+            )}
+          </div>
+          <div class="sm:text-right">
+            {nextEntry && (
+              <a
+                href={`/work/${nextEntry.id}`}
+                class="group block rounded-lg border border-border bg-surface p-4 transition-colors hover:border-ink-muted"
+              >
+                <span class="text-xs font-medium text-ink-muted">Next &rarr;</span>
+                <p class="mt-1 text-sm font-medium text-ink group-hover:underline">
+                  {nextEntry.data.title}
+                </p>
+              </a>
+            )}
+          </div>
+        </nav>
+      )
+    }
+  </article>
+</BaseLayout>

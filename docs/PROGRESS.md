@@ -7,10 +7,10 @@
 - [x] Verify `npm run dev` and `npm run build` pass with zero errors
 
 ## Phase 2: Content Layer & Cloudinary Pipeline
-- [ ] Create `src/lib/cloudinary.ts` (fixed `400/800/1200/1600` srcset + `1200x630` OG helper) and `ArtImage.astro`
-- [ ] Configure `src/content.config.ts` with `artworks` collection Zod schema
-- [ ] Upload 4–6 initial pieces to Cloudinary and create matching `src/content/artworks/*.md` files
-- [ ] Verify static build generates `/work/[slug]` pages with valid OG tags
+- [x] Create `src/lib/cloudinary.ts` (fixed `400/800/1200/1600` srcset + `1200x630` OG helper) and `ArtImage.astro`
+- [x] Configure `src/content.config.ts` with `artworks` collection Zod schema
+- [ ] Upload 4–6 initial pieces to Cloudinary and create matching `src/content/artworks/*.md` files *(5 placeholder `.md` entries created; pending real Cloudinary uploads & `PUBLIC_CLOUDINARY_CLOUD_NAME`)*
+- [x] Verify static build generates `/work/[slug]` pages with valid OG tags
 
 ## Phase 3: Interactive Gallery & About Page
 - [ ] Build `GalleryBrowser.tsx` (category/tag filter with URL sync + responsive hover grid)

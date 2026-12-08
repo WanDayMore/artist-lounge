@@ -1,0 +1,59 @@
+---
+import {
+  buildCloudinarySrcSet,
+  buildCloudinaryUrl,
+  type CloudinaryWidth,
+} from '../lib/cloudinary';
+
+interface Props {
+  cloudinaryId: string;
+  width: number;
+  height: number;
+  alt: string;
+  sizes?: string;
+  defaultWidth?: CloudinaryWidth;
+  loading?: 'eager' | 'lazy';
+  decoding?: 'sync' | 'async' | 'auto';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  fit?: 'cover' | 'contain';
+  class?: string;
+  transitionName?: string;
+}
+
+const {
+  cloudinaryId,
+  width,
+  height,
+  alt,
+  sizes = '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw',
+  defaultWidth = 1200,
+  loading = 'lazy',
+  decoding = loading === 'eager' ? 'sync' : 'async',
+  fetchpriority = loading === 'eager' ? 'high' : 'auto',
+  fit = 'cover',
+  class: className = '',
+  transitionName,
+} = Astro.props;
+
+const src = buildCloudinaryUrl(cloudinaryId, defaultWidth);
+const srcset = buildCloudinarySrcSet(cloudinaryId);
+---
+
+<img
+  src={src}
+  srcset={srcset}
+  sizes={sizes}
+  width={width}
+  height={height}
+  alt={alt}
+  loading={loading}
+  decoding={decoding}
+  fetchpriority={fetchpriority}
+  style={`aspect-ratio: ${width} / ${height};`}
+  class:list={[
+    'block h-auto w-full bg-surface',
+    fit === 'contain' ? 'object-contain' : 'object-cover',
+    className,
+  ]}
+  transition:name={transitionName}
+/>
