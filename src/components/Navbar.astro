@@ -1,11 +1,4 @@
 ---
-export type CommissionStatus = 'open' | 'waitlist' | 'closed';
-
-interface Props {
-  commissionStatus?: CommissionStatus;
-}
-
-const { commissionStatus = 'open' } = Astro.props;
 const currentPath = Astro.url.pathname;
 
 const navLinks = [
@@ -13,29 +6,6 @@ const navLinks = [
   { href: '/about', label: 'About' },
   { href: '/commissions', label: 'Commissions' },
 ];
-
-const statusConfig: Record<
-  CommissionStatus,
-  { label: string; dotClass: string; textClass: string }
-> = {
-  open: {
-    label: 'Commissions Open',
-    dotClass: 'bg-status-open',
-    textClass: 'text-status-open',
-  },
-  waitlist: {
-    label: 'Waitlist Only',
-    dotClass: 'bg-status-waitlist',
-    textClass: 'text-status-waitlist',
-  },
-  closed: {
-    label: 'Commissions Closed',
-    dotClass: 'bg-status-closed',
-    textClass: 'text-status-closed',
-  },
-};
-
-const status = statusConfig[commissionStatus];
 
 function isActive(href: string): boolean {
   if (href === '/') {
@@ -75,14 +45,5 @@ function isActive(href: string): boolean {
         })
       }
     </nav>
-
-    <a
-      href="/commissions"
-      class="hidden items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium text-ink transition-colors hover:border-ink-muted sm:inline-flex"
-      aria-label={`Commission status: ${status.label}`}
-    >
-      <span class:list={['h-2 w-2 rounded-full', status.dotClass]} aria-hidden="true" />
-      <span class={status.textClass}>{status.label}</span>
-    </a>
   </div>
 </header>

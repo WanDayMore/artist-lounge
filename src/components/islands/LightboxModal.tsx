@@ -250,7 +250,7 @@ export default function LightboxModal({
       role="dialog"
       aria-modal="true"
       aria-label={`Artwork preview: ${artwork.title}`}
-      className="fixed inset-0 z-50 flex flex-col bg-ink/95 text-surface"
+      className="fixed inset-0 z-50 flex flex-col bg-ink text-surface"
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           onClose();

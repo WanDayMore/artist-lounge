@@ -25,6 +25,6 @@
 - [x] Test end-to-end submission locally with `npx wrangler pages dev dist` *(verified `405`, `400`, Turnstile `siteverify`, and Resend call; live inbox delivery awaits real `RESEND_API_KEY` + `COMMISSION_FROM_EMAIL`)*
 
 ## Phase 5: Polish & Cloudflare Pages Launch
-- [ ] Run Lighthouse audit (target 95+ Performance, Accessibility, Best Practices, SEO)
-- [ ] Connect GitHub repo to Cloudflare Pages, set production env vars, and configure Turnstile hostnames
-- [ ] Verify live email delivery and OG card previews on Discord and X
+- [x] Run Lighthouse audit (target 95+ Performance, Accessibility, Best Practices, SEO) *(verified: `/` 96/100/100/100, `/about` 99/100/100/100, `/commissions` 100/100/100/100, `/work/[slug]` 99/100/100/100)*
+- [ ] Connect GitHub repo to Cloudflare Pages, set production env vars, and configure Turnstile hostnames *(requires Cloudflare dashboard / `wrangler login`)*
+- [ ] Verify live email delivery and OG card previews on Discord and X *(Resend API key verified; blocked on `COMMISSION_FROM_EMAIL=isaiahquejadas@gmail.com` — Resend requires `onboarding@resend.dev` or a verified custom domain)*

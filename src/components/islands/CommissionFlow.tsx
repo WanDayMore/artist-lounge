@@ -1,5 +1,6 @@
 import {
   AlertCircle,
+  ArrowUpRight,
   Check,
   CheckCircle2,
   Loader2,
@@ -16,10 +17,12 @@ import {
   type SyntheticEvent,
 } from 'react';
 import {
-  calculateEstimate,
-  formatAddonPrice,
-  formatTierPrice,
-  type CommissionsConfig,
+  buildCloudinarySrcSet,
+  buildCloudinaryUrl,
+} from '../../lib/cloudinary';
+import type {
+  CommissionsConfig,
+  ResolvedCommissionTier,
 } from '../../lib/commissions';
 
 declare global {
@@ -45,6 +48,7 @@ type InquiryType = 'commission' | 'general';
 
 interface CommissionFlowProps {
   config: CommissionsConfig;
+  tiers: ResolvedCommissionTier[];
   turnstileSiteKey: string;
 }
 
@@ -104,24 +108,22 @@ function isValidHttpUrl(value: string): boolean {
 
 export default function CommissionFlow({
   config,
+  tiers,
   turnstileSiteKey,
 }: CommissionFlowProps) {
-  const defaultTierId = config.tiers[0]?.id ?? '';
+  const defaultTierId = tiers[0]?.id ?? '';
 
-  // Estimator state
+  // Tier & add-on selector state
   const [selectedTierId, setSelectedTierId] = useState<string>(defaultTierId);
   const [selectedAddonIds, setSelectedAddonIds] = useState<string[]>([]);
   const [selectionApplied, setSelectionApplied] = useState(false);
 
   // Inquiry form state
-  const [inquiryType, setInquiryType] = useState<InquiryType>(
-    config.status === 'closed' ? 'general' : 'commission',
-  );
-  const [formTierName, setFormTierName] = useState<string>(
-    config.tiers[0]?.name ?? '',
+  const [inquiryType, setInquiryType] = useState<InquiryType>('commission');
+  const [formTierType, setFormTierType] = useState<string>(
+    tiers[0]?.type ?? '',
   );
   const [formAddons, setFormAddons] = useState<string[]>([]);
-  const [formEstimatedRange, setFormEstimatedRange] = useState<string>('');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [brief, setBrief] = useState('');
@@ -144,10 +146,8 @@ export default function CommissionFlow({
   const turnstileWidgetIdRef = useRef<string | null>(null);
 
   const selectedTier = useMemo(
-    () =>
-      config.tiers.find((tier) => tier.id === selectedTierId) ??
-      config.tiers[0],
-    [config.tiers, selectedTierId],
+    () => tiers.find((tier) => tier.id === selectedTierId) ?? tiers[0],
+    [tiers, selectedTierId],
   );
 
   const selectedAddons = useMemo(
@@ -155,23 +155,10 @@ export default function CommissionFlow({
     [config.addons, selectedAddonIds],
   );
 
-  const estimate = useMemo(() => {
-    if (!selectedTier) {
-      return {
-        hasNumericEstimate: false,
-        displayRange: 'Quote on inquiry',
-        note: null,
-      };
-    }
-    return calculateEstimate(selectedTier, selectedAddons, config.currency);
-  }, [config.currency, selectedAddons, selectedTier]);
-
-  // Keep default initial estimate synced before first user override.
-  useEffect(() => {
-    if (!formEstimatedRange && estimate.displayRange) {
-      setFormEstimatedRange(estimate.displayRange);
-    }
-  }, [estimate.displayRange, formEstimatedRange]);
+  const selectTier = (tierId: string) => {
+    setSelectedTierId(tierId);
+    setSelectionApplied(false);
+  };
 
   const toggleAddon = (addonId: string) => {
     setSelectionApplied(false);
@@ -185,9 +172,8 @@ export default function CommissionFlow({
   const handleApplySelection = () => {
     if (!selectedTier) return;
     setInquiryType('commission');
-    setFormTierName(selectedTier.name);
+    setFormTierType(selectedTier.type);
     setFormAddons(selectedAddons.map((addon) => addon.name));
-    setFormEstimatedRange(estimate.displayRange);
     setSelectionApplied(true);
     setSubmitStatus({ kind: 'idle' });
 
@@ -363,12 +349,8 @@ export default function CommissionFlow({
           inquiryType,
           name: trimmedName,
           email: trimmedEmail,
-          tier: inquiryType === 'commission' ? formTierName || undefined : undefined,
+          tier: inquiryType === 'commission' ? formTierType || undefined : undefined,
           addons: inquiryType === 'commission' ? formAddons : [],
-          estimatedRange:
-            inquiryType === 'commission'
-              ? formEstimatedRange || undefined
-              : undefined,
           brief: trimmedBrief,
           referenceUrls: cleanedRefs,
           turnstileToken,
@@ -422,71 +404,135 @@ export default function CommissionFlow({
 
   return (
     <div className="space-y-12">
-      {/* Interactive Commission Tier Selector & Estimator */}
+      {/* Interactive Commission Tier Selector with Sample Artwork Galleries */}
       <section
-        aria-labelledby="estimator-heading"
+        aria-labelledby="tier-selector-heading"
         className="rounded-lg border border-border bg-surface p-6 sm:p-8"
       >
         <div className="max-w-2xl">
           <h2
-            id="estimator-heading"
+            id="tier-selector-heading"
             className="text-xl font-semibold tracking-tight text-ink sm:text-2xl"
           >
-            Commission Tier Estimator
+            Commission Types &amp; Samples
           </h2>
           <p className="mt-1.5 text-sm text-ink-muted">
-            Choose a base tier and optional add-ons to build your scope, then
-            pre-fill the inquiry form below.
+            Select a commission type to compare scope and sample artworks, add
+            any optional extras, then pre-fill the inquiry form below.
           </p>
         </div>
 
-        {/* Base Tiers */}
+        {/* Selectable Tier Cards */}
         <fieldset className="mt-6">
           <legend className="text-xs font-medium tracking-wider text-ink-muted uppercase">
-            1. Select Base Tier
+            1. Select Commission Type
           </legend>
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {config.tiers.map((tier) => {
+
+          <div className="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-3">
+            {tiers.map((tier) => {
               const selected = tier.id === selectedTier?.id;
               return (
-                <button
+                <div
                   key={tier.id}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => {
-                    setSelectedTierId(tier.id);
-                    setSelectionApplied(false);
-                  }}
-                  className={`flex flex-col justify-between rounded-lg border p-4 text-left transition-colors ${
+                  onClick={() => selectTier(tier.id)}
+                  className={`flex cursor-pointer flex-col justify-between rounded-lg border p-5 transition-all ${
                     selected
-                      ? 'border-accent bg-canvas ring-1 ring-accent'
+                      ? 'border-accent bg-canvas ring-2 ring-accent'
                       : 'border-border bg-surface hover:border-ink-muted'
                   }`}
                 >
                   <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="text-sm font-semibold text-ink">
-                        {tier.name}
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        className={`mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+                    {/* Header + Clear Selected Marker */}
+                    <div className="flex items-start justify-between gap-3">
+                      <h3 className="text-base font-semibold tracking-tight text-ink">
+                        {tier.type}
+                      </h3>
+
+                      <button
+                        type="button"
+                        aria-pressed={selected}
+                        aria-label={
                           selected
-                            ? 'border-accent bg-accent text-accent-foreground'
-                            : 'border-border'
+                            ? `${tier.type} selected`
+                            : `Select ${tier.type}`
+                        }
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          selectTier(tier.id);
+                        }}
+                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
+                          selected
+                            ? 'bg-accent text-accent-foreground'
+                            : 'border border-border bg-surface text-ink-muted hover:border-ink-muted hover:text-ink'
                         }`}
                       >
-                        {selected && <Check className="h-3 w-3" />}
-                      </span>
+                        {selected ? (
+                          <>
+                            <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Selected</span>
+                          </>
+                        ) : (
+                          <span>Select</span>
+                        )}
+                      </button>
                     </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
+
+                    {/* Commission Description */}
+                    <p className="mt-2 text-sm leading-relaxed text-ink-muted">
                       {tier.description}
                     </p>
                   </div>
-                  <p className="mt-4 font-mono text-xs font-medium text-ink">
-                    {formatTierPrice(tier, config.currency)}
-                  </p>
-                </button>
+
+                  {/* Per-Tier Sample Artworks Gallery */}
+                  <div className="mt-5 border-t border-border pt-4">
+                    <p className="text-[11px] font-medium tracking-wider text-ink-muted uppercase">
+                      Sample Artworks ({tier.samples.length})
+                    </p>
+
+                    {tier.samples.length > 0 ? (
+                      <ul
+                        className={`mt-2.5 grid gap-2 ${
+                          tier.samples.length === 1
+                            ? 'grid-cols-1'
+                            : 'grid-cols-2'
+                        }`}
+                      >
+                        {tier.samples.map((sample) => (
+                          <li key={sample.slug}>
+                            <a
+                              href={`/work/${sample.slug}`}
+                              onClick={(event) => event.stopPropagation()}
+                              aria-label={`View sample artwork: ${sample.title}`}
+                              className="group relative block aspect-[4/3] w-full overflow-hidden rounded-md border border-border bg-surface"
+                            >
+                              <img
+                                src={buildCloudinaryUrl(sample.cloudinaryId, 400)}
+                                srcSet={buildCloudinarySrcSet(sample.cloudinaryId)}
+                                sizes="(min-width: 1024px) 160px, 45vw"
+                                width={sample.width}
+                                height={sample.height}
+                                alt={sample.alt}
+                                loading="lazy"
+                                decoding="async"
+                                className="h-full w-full object-cover transition-transform duration-200 ease-out group-hover:scale-[1.03]"
+                              />
+                              <span className="pointer-events-none absolute right-1.5 bottom-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-ink/80 text-surface opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
+                                <ArrowUpRight
+                                  className="h-3.5 w-3.5"
+                                  aria-hidden="true"
+                                />
+                              </span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="mt-2 text-xs text-ink-muted">
+                        Samples coming soon.
+                      </p>
+                    )}
+                  </div>
+                </div>
               );
             })}
           </div>
@@ -532,30 +578,26 @@ export default function CommissionFlow({
                       {addon.description}
                     </p>
                   </div>
-                  <p className="mt-3 font-mono text-xs text-ink-muted">
-                    {formatAddonPrice(addon, config.currency)}
-                  </p>
                 </button>
               );
             })}
           </div>
         </fieldset>
 
-        {/* Estimate Bar & Use Selection CTA */}
+        {/* Selection Summary Bar & Use Selection CTA */}
         <div className="mt-6 flex flex-col items-start justify-between gap-4 rounded-lg border border-border bg-canvas p-4 sm:flex-row sm:items-center sm:p-5">
-          <div>
+          <div aria-live="polite">
             <p className="text-xs font-medium tracking-wider text-ink-muted uppercase">
-              Estimated Range
+              Current Selection
             </p>
-            <p
-              className="mt-1 text-lg font-semibold text-ink sm:text-xl"
-              aria-live="polite"
-            >
-              {estimate.displayRange}
+            <p className="mt-1 text-base font-semibold text-ink sm:text-lg">
+              {selectedTier?.type ?? 'None selected'}
             </p>
-            {estimate.note && (
-              <p className="mt-0.5 text-xs text-ink-muted">{estimate.note}</p>
-            )}
+            <p className="mt-0.5 text-xs text-ink-muted">
+              {selectedAddons.length > 0
+                ? `Add-ons: ${selectedAddons.map((a) => a.name).join(', ')}`
+                : 'No add-ons selected — final quote confirmed upon brief review.'}
+            </p>
           </div>
 
           <button
@@ -587,8 +629,8 @@ export default function CommissionFlow({
               Send an Inquiry
             </h2>
             <p className="mt-1 text-sm text-ink-muted">
-              No payment is taken on this site. Invoicing is arranged directly
-              after sketch approval.
+              No payment is taken on this site. Quotes and invoicing are
+              arranged directly after reviewing your brief.
             </p>
           </div>
 
@@ -630,13 +672,6 @@ export default function CommissionFlow({
           </div>
         </div>
 
-        {inquiryType === 'commission' && config.status === 'closed' && (
-          <div className="mt-5 rounded-md border border-border bg-canvas px-4 py-3 text-xs text-ink-muted">
-            Commissions are currently marked <strong>Closed</strong>. You can
-            still send a general message or early inquiry for the next opening.
-          </div>
-        )}
-
         <form onSubmit={handleSubmit} className="mt-6 space-y-5" noValidate>
           {/* Honeypot field — hidden from humans, traps automated spam bots */}
           <div
@@ -658,36 +693,25 @@ export default function CommissionFlow({
           {/* Pre-filled Commission Selection Summary */}
           {inquiryType === 'commission' && (
             <div className="rounded-md border border-border bg-canvas p-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="commission-tier"
-                    className="block text-xs font-medium text-ink-muted"
-                  >
-                    Selected Tier
-                  </label>
-                  <select
-                    id="commission-tier"
-                    value={formTierName}
-                    onChange={(event) => setFormTierName(event.target.value)}
-                    className="mt-1.5 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-ink"
-                  >
-                    {config.tiers.map((tier) => (
-                      <option key={tier.id} value={tier.name}>
-                        {tier.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <span className="block text-xs font-medium text-ink-muted">
-                    Estimated Range
-                  </span>
-                  <p className="mt-1.5 rounded-md border border-border bg-surface px-3 py-2 text-sm font-medium text-ink">
-                    {formEstimatedRange || 'Quote on inquiry'}
-                  </p>
-                </div>
+              <div>
+                <label
+                  htmlFor="commission-tier"
+                  className="block text-xs font-medium text-ink-muted"
+                >
+                  Selected Commission Type
+                </label>
+                <select
+                  id="commission-tier"
+                  value={formTierType}
+                  onChange={(event) => setFormTierType(event.target.value)}
+                  className="mt-1.5 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-ink sm:max-w-md"
+                >
+                  {tiers.map((tier) => (
+                    <option key={tier.id} value={tier.type}>
+                      {tier.type}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               {formAddons.length > 0 && (
@@ -842,7 +866,7 @@ export default function CommissionFlow({
           <div className="pt-1">
             <div ref={turnstileContainerRef} className="min-h-[65px]" />
             {turnstileError && (
-              <p className="mt-1.5 text-xs text-status-waitlist">
+              <p className="mt-1.5 text-xs text-feedback-warning">
                 {turnstileError}
               </p>
             )}
@@ -855,18 +879,18 @@ export default function CommissionFlow({
               aria-live="polite"
               className={`flex items-start gap-2.5 rounded-md border px-4 py-3 text-sm ${
                 submitStatus.kind === 'success'
-                  ? 'border-status-open/30 bg-status-open/5 text-ink'
-                  : 'border-status-waitlist/40 bg-status-waitlist/5 text-ink'
+                  ? 'border-feedback-success/30 bg-feedback-success/5 text-ink'
+                  : 'border-feedback-warning/40 bg-feedback-warning/5 text-ink'
               }`}
             >
               {submitStatus.kind === 'success' ? (
                 <CheckCircle2
-                  className="mt-0.5 h-4 w-4 shrink-0 text-status-open"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-feedback-success"
                   aria-hidden="true"
                 />
               ) : (
                 <AlertCircle
-                  className="mt-0.5 h-4 w-4 shrink-0 text-status-waitlist"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-feedback-warning"
                   aria-hidden="true"
                 />
               )}

@@ -9,7 +9,11 @@ import {
   formatArtworkDate,
   sortArtworks,
 } from '../lib/artworks';
-import { buildCloudinaryOgUrl } from '../lib/cloudinary';
+import {
+  buildCloudinaryOgUrl,
+  buildCloudinarySrcSet,
+  buildCloudinaryUrl,
+} from '../lib/cloudinary';
 
 const sortedEntries = sortArtworks(await getCollection('artworks'));
 const featuredHero =
@@ -35,11 +39,21 @@ const galleryArtworks: GalleryArtwork[] = sortedEntries.map((entry) => ({
 const heroOgImage = featuredHero
   ? buildCloudinaryOgUrl(featuredHero.data.cloudinaryId)
   : undefined;
+const heroSizes = '(min-width: 1024px) 640px, 100vw';
+const heroPreloadSrc = featuredHero
+  ? buildCloudinaryUrl(featuredHero.data.cloudinaryId, 800)
+  : undefined;
+const heroPreloadSrcSet = featuredHero
+  ? buildCloudinarySrcSet(featuredHero.data.cloudinaryId)
+  : undefined;
 ---
 
 <BaseLayout
   ogImage={heroOgImage}
   ogImageAlt={featuredHero?.data.alt}
+  preloadImageSrc={heroPreloadSrc}
+  preloadImageSrcSet={heroPreloadSrcSet}
+  preloadImageSizes={heroSizes}
 >
   <!-- Featured Hero Showcase -->
   <section class="border-b border-border bg-surface">
@@ -115,5 +129,5 @@ const heroOgImage = featuredHero
   </section>
 
   <!-- Interactive Gallery Filter, Grid & Lightbox Island -->
-  <GalleryBrowser client:load artworks={galleryArtworks} />
+  <GalleryBrowser client:idle artworks={galleryArtworks} />
 </BaseLayout>

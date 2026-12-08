@@ -74,7 +74,7 @@ const hasBody = Boolean(entry.body && entry.body.trim().length > 0);
       </a>
     </div>
 
-    <figure class="overflow-hidden rounded-lg border border-border bg-surface">
+    <figure class="flex items-center justify-center overflow-hidden rounded-lg border border-border bg-surface p-2 sm:p-4">
       <ArtImage
         cloudinaryId={cloudinaryId}
         width={width}
@@ -85,7 +85,7 @@ const hasBody = Boolean(entry.body && entry.body.trim().length > 0);
         loading="eager"
         fit="contain"
         transitionName={`artwork-${entry.id}`}
-        class="max-h-[82vh]"
+        class="max-h-[75vh] w-auto max-w-full"
       />
     </figure>
 

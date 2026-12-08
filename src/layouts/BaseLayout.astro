@@ -1,7 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions';
-import Navbar, { type CommissionStatus } from '../components/Navbar.astro';
-import { commissionsConfig } from '../lib/commissions';
+import Navbar from '../components/Navbar.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -10,7 +9,9 @@ interface Props {
   ogImage?: string;
   ogImageAlt?: string;
   ogType?: 'website' | 'article';
-  commissionStatus?: CommissionStatus;
+  preloadImageSrc?: string;
+  preloadImageSrcSet?: string;
+  preloadImageSizes?: string;
   noIndex?: boolean;
 }
 
@@ -25,7 +26,9 @@ const {
   ogImage,
   ogImageAlt = `${SITE_NAME} artwork preview`,
   ogType = 'website',
-  commissionStatus = commissionsConfig.status,
+  preloadImageSrc,
+  preloadImageSrcSet,
+  preloadImageSizes,
   noIndex = false,
 } = Astro.props;
 
@@ -43,6 +46,19 @@ const currentYear = new Date().getFullYear();
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
+    {
+      preloadImageSrc && (
+        <link
+          rel="preload"
+          as="image"
+          href={preloadImageSrc}
+          imagesrcset={preloadImageSrcSet}
+          imagesizes={preloadImageSizes}
+          fetchpriority="high"
+        />
+      )
+    }
     <link rel="canonical" href={canonicalUrl} />
 
     <title>{title}</title>
@@ -92,7 +108,7 @@ const currentYear = new Date().getFullYear();
       Skip to main content
     </a>
 
-    <Navbar commissionStatus={commissionStatus} />
+    <Navbar />
 
     <main id="main-content" class="flex-1">
       <slot />
