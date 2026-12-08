@@ -3,9 +3,9 @@ title: "Placeholder — Fantasy RPG Character Sheet"
 date: 2026-03-01
 category: "character-design"
 tags: ["original-character", "fantasy", "cel-shading", "concept-art"]
-cloudinaryId: "portfolio/placeholder-character-01"
-width: 2400
-height: 1600
+cloudinaryId: "warrior-of-light-artwork"
+width: 816
+height: 1403
 alt: "Placeholder character design turnaround sheet featuring an asymmetric fantasy RPG outfit with cel-shaded lighting"
 featured: true
 tools: ["Clip Studio Paint PRO"]
