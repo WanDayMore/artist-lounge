@@ -1,21 +1,119 @@
 ---
+import { getCollection } from 'astro:content';
+import ArtImage from '../components/ArtImage.astro';
+import GalleryBrowser from '../components/islands/GalleryBrowser';
+import type { GalleryArtwork } from '../components/islands/LightboxModal';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  CATEGORY_LABELS,
+  formatArtworkDate,
+  sortArtworks,
+} from '../lib/artworks';
+import { buildCloudinaryOgUrl } from '../lib/cloudinary';
+
+const sortedEntries = sortArtworks(await getCollection('artworks'));
+const featuredHero =
+  sortedEntries.find((entry) => entry.data.featured) ?? sortedEntries[0];
+
+const galleryArtworks: GalleryArtwork[] = sortedEntries.map((entry) => ({
+  slug: entry.id,
+  title: entry.data.title,
+  dateISO: entry.data.date.toISOString(),
+  formattedDate: formatArtworkDate(entry.data.date),
+  year: entry.data.date.getUTCFullYear(),
+  category: entry.data.category,
+  tags: entry.data.tags,
+  cloudinaryId: entry.data.cloudinaryId,
+  width: entry.data.width,
+  height: entry.data.height,
+  alt: entry.data.alt,
+  featured: entry.data.featured,
+  tools: entry.data.tools,
+  order: entry.data.order,
+}));
+
+const heroOgImage = featuredHero
+  ? buildCloudinaryOgUrl(featuredHero.data.cloudinaryId)
+  : undefined;
 ---
 
-<BaseLayout>
-  <section class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-    <div class="max-w-2xl">
-      <p class="text-xs font-medium tracking-widest text-ink-muted uppercase">
-        Digital Illustrator, Character Designer &amp; 2D Animator
-      </p>
-      <h1 class="mt-3 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-        Illumitree
-      </h1>
-      <p class="mt-4 text-base leading-relaxed text-ink-muted">
-        Digital illustrator, character designer, and 2D animator crafting anime- and
-        fantasy-inspired character work with dynamic posing, sharp silhouettes, and
-        cel-shaded lighting.
-      </p>
+<BaseLayout
+  ogImage={heroOgImage}
+  ogImageAlt={featuredHero?.data.alt}
+>
+  <!-- Featured Hero Showcase -->
+  <section class="border-b border-border bg-surface">
+    <div class="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-12 lg:gap-10 lg:px-8">
+      <div class="lg:col-span-5">
+        <p class="text-xs font-medium tracking-widest text-ink-muted uppercase">
+          Digital Illustrator, Character Designer &amp; 2D Animator
+        </p>
+        <h1 class="mt-3 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+          Illumitree
+        </h1>
+        <p class="mt-4 text-sm leading-relaxed text-ink-muted sm:text-base">
+          Digital illustrator, character designer, and 2D animator crafting
+          anime- and fantasy-inspired character work with dynamic posing, sharp
+          silhouettes, and cel-shaded lighting.
+        </p>
+
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <a
+            href="#gallery"
+            class="inline-flex items-center justify-center rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-hover"
+          >
+            Browse Gallery
+          </a>
+          <a
+            href="/commissions"
+            class="inline-flex items-center justify-center rounded-md border border-border bg-canvas px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-ink-muted"
+          >
+            Commissions
+          </a>
+        </div>
+      </div>
+
+      {
+        featuredHero && (
+          <div class="lg:col-span-7">
+            <a
+              href={`/work/${featuredHero.id}`}
+              class="group block overflow-hidden rounded-lg border border-border bg-canvas"
+              aria-label={`View featured artwork: ${featuredHero.data.title}`}
+            >
+              <div class="relative aspect-[16/10] w-full overflow-hidden bg-surface">
+                <ArtImage
+                  cloudinaryId={featuredHero.data.cloudinaryId}
+                  width={featuredHero.data.width}
+                  height={featuredHero.data.height}
+                  alt={featuredHero.data.alt}
+                  defaultWidth={1200}
+                  sizes="(min-width: 1024px) 640px, 100vw"
+                  loading="eager"
+                  fill={true}
+                  class="transition-transform duration-200 ease-out group-hover:scale-[1.015] group-focus-visible:scale-[1.015]"
+                />
+                <div class="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-gradient-to-t from-ink/85 via-ink/40 to-transparent px-4 pt-12 pb-3.5 text-surface">
+                  <div class="min-w-0">
+                    <p class="text-[11px] font-medium tracking-wider text-surface/75 uppercase">
+                      Featured &middot; {CATEGORY_LABELS[featuredHero.data.category]}
+                    </p>
+                    <p class="mt-0.5 truncate text-sm font-medium text-surface sm:text-base">
+                      {featuredHero.data.title}
+                    </p>
+                  </div>
+                  <span class="shrink-0 text-xs font-medium text-surface/90 group-hover:underline">
+                    View piece &rarr;
+                  </span>
+                </div>
+              </div>
+            </a>
+          </div>
+        )
+      }
     </div>
   </section>
+
+  <!-- Interactive Gallery Filter, Grid & Lightbox Island -->
+  <GalleryBrowser client:load artworks={galleryArtworks} />
 </BaseLayout>

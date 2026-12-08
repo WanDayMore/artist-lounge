@@ -13,10 +13,10 @@
 - [x] Verify static build generates `/work/[slug]` pages with valid OG tags
 
 ## Phase 3: Interactive Gallery & About Page
-- [ ] Build `GalleryBrowser.tsx` (category/tag filter with URL sync + responsive hover grid)
-- [ ] Build `LightboxModal.tsx` (zoom toggle, keyboard nav, touch swipe, link to detail page)
-- [ ] Build `/about` page (bio, interactive workflow/tools section, social links, CTA)
-- [ ] Verify CLS = 0 and full keyboard navigation
+- [x] Build `GalleryBrowser.tsx` (category/tag filter with URL sync + responsive hover grid)
+- [x] Build `LightboxModal.tsx` (zoom toggle, keyboard nav, touch swipe, link to detail page)
+- [x] Build `/about` page (bio, interactive workflow/tools section, social links, CTA)
+- [x] Verify CLS = 0 and full keyboard navigation
 
 ## Phase 4: Interactive Commissions & Edge Backend
 - [ ] Create `src/data/commissions.json` (status, open slots, tiers, add-ons, ToS)

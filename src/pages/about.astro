@@ -1,0 +1,306 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import type { ArtworkCategory } from '../lib/artworks';
+
+interface Discipline {
+  title: string;
+  category: ArtworkCategory;
+  summary: string;
+}
+
+interface WorkflowTool {
+  name: string;
+  role: string;
+  details: string;
+  defaultOpen?: boolean;
+}
+
+interface SocialLink {
+  label: string;
+  href: string;
+}
+
+const disciplines: Discipline[] = [
+  {
+    title: 'Character Design',
+    category: 'character-design',
+    summary:
+      'Original characters, fantasy/RPG outfits, and asymmetric silhouettes built with worldbuilding and story context in mind.',
+  },
+  {
+    title: 'Digital Illustration',
+    category: 'illustration',
+    summary:
+      'Narrative scenes, portraits, and dynamic posing with sharp line work, cel shading, and strong value contrast.',
+  },
+  {
+    title: '2D Frame-by-Frame Animation',
+    category: 'animation',
+    summary:
+      'Hand-drawn 2D frame-by-frame clips, motion loops, and animation studies.',
+  },
+  {
+    title: 'Technical Studies',
+    category: 'study',
+    summary:
+      'Human anatomy, gesture, dynamic foreshortening, perspective, clothing folds, and lighting.',
+  },
+];
+
+const workflowTools: WorkflowTool[] = [
+  {
+    name: 'Clip Studio Paint (PRO / EX)',
+    role: 'Illustration & 2D Animation',
+    details:
+      'Primary workspace for character sheets, finished cel-shaded illustrations, clean line art, and frame-by-frame 2D animation timelines.',
+    defaultOpen: true,
+  },
+  {
+    name: 'ibis Paint',
+    role: 'Sketching & Secondary Illustration',
+    details:
+      'Used for quick gesture sketches, thumbnail explorations, technical studies, and secondary illustration work.',
+  },
+  {
+    name: 'Adobe Premiere Pro',
+    role: 'Animation Compositing & Showreels',
+    details:
+      'Handles timing assembly, compositing passes, and showreel editing for finished 2D animation sequences.',
+  },
+];
+
+// Sync with docs/ARTIST_PROFILE.md Section 7.
+// Only valid https:// URLs are rendered; any unpopulated [FILL IN] links are omitted.
+const rawSocialLinks: SocialLink[] = [
+  // { label: 'X / Twitter', href: '' },
+  // { label: 'Instagram', href: '' },
+  // { label: 'ArtStation', href: '' },
+  // { label: 'Pixiv', href: '' },
+  // { label: 'VGen / Ko-fi', href: '' },
+  // { label: 'YouTube / TikTok', href: '' },
+];
+
+const socialLinks = rawSocialLinks.filter((link) =>
+  /^https?:\/\//i.test(link.href.trim()),
+);
+---
+
+<BaseLayout
+  title="About — Illumitree"
+  description="About Illumitree (Isaiah Quejadas) — digital illustrator, character designer, and 2D animator based in the Philippines."
+>
+  <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+    <!-- Bio & Basics -->
+    <section
+      aria-labelledby="about-heading"
+      class="grid gap-10 border-b border-border pb-12 lg:grid-cols-12"
+    >
+      <div class="lg:col-span-8">
+        <p class="text-xs font-medium tracking-widest text-ink-muted uppercase">
+          About
+        </p>
+        <h1
+          id="about-heading"
+          class="mt-3 text-3xl font-semibold tracking-tight text-ink sm:text-4xl"
+        >
+          Illumitree
+        </h1>
+        <p class="mt-2 text-base font-medium text-ink-muted">
+          Digital Illustrator, Character Designer &amp; 2D Animator
+        </p>
+
+        <p class="mt-6 text-base leading-relaxed text-ink">
+          I'm Isaiah Quejadas, a digital artist focused on character design,
+          illustration, and 2D frame-by-frame animation. My work pulls heavily
+          from anime, manhwa, and classic RPG aesthetics—leaning into expressive
+          anatomy, dynamic foreshortening, asymmetry, and cel-shaded lighting.
+          Whether designing an original character from scratch or boarding a
+          short animated sequence, I aim for clean silhouettes and clear visual
+          storytelling.
+        </p>
+      </div>
+
+      <aside class="rounded-lg border border-border bg-surface p-6 lg:col-span-4">
+        <h2 class="text-xs font-medium tracking-wider text-ink-muted uppercase">
+          Artist Info
+        </h2>
+        <dl class="mt-4 space-y-3 text-sm">
+          <div class="flex justify-between gap-4 border-b border-border pb-2.5">
+            <dt class="text-ink-muted">Location</dt>
+            <dd class="font-medium text-ink">Philippines (UTC+8)</dd>
+          </div>
+          <div class="flex justify-between gap-4 border-b border-border pb-2.5">
+            <dt class="text-ink-muted">Languages</dt>
+            <dd class="font-medium text-ink">English, Filipino</dd>
+          </div>
+          <div class="flex justify-between gap-4">
+            <dt class="text-ink-muted">Inquiries</dt>
+            <dd class="truncate font-medium text-ink">
+              <a
+                href="mailto:illumitree.business@gmail.com"
+                class="underline-offset-4 hover:underline"
+              >
+                illumitree.business@gmail.com
+              </a>
+            </dd>
+          </div>
+        </dl>
+
+        {
+          socialLinks.length > 0 && (
+            <div class="mt-6 border-t border-border pt-5">
+              <h3 class="text-xs font-medium tracking-wider text-ink-muted uppercase">
+                Elsewhere
+              </h3>
+              <ul class="mt-3 flex flex-wrap gap-2">
+                {socialLinks.map((social) => (
+                  <li>
+                    <a
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex items-center rounded-full border border-border bg-canvas px-3 py-1 text-xs font-medium text-ink transition-colors hover:border-ink-muted"
+                    >
+                      {social.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </aside>
+    </section>
+
+    <!-- Focus, Style & Influences -->
+    <section
+      aria-labelledby="focus-heading"
+      class="border-b border-border py-12"
+    >
+      <div class="max-w-3xl">
+        <h2
+          id="focus-heading"
+          class="text-xl font-semibold tracking-tight text-ink sm:text-2xl"
+        >
+          Artistic Focus &amp; Influences
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-ink-muted sm:text-base">
+          Anime and manhwa-inspired character art combining sharp line work, cel
+          shading, strong value contrast, and stylized asymmetry. Influenced by{' '}
+          <em>Final Fantasy</em>, Tetsuya Nomura, anime, and manhwa visual
+          storytelling—approaching character design with fantasy worldbuilding
+          and story context in mind rather than isolated pin-ups.
+        </p>
+      </div>
+
+      <ul class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {
+          disciplines.map((item) => (
+            <li class="flex flex-col justify-between rounded-lg border border-border bg-surface p-5">
+              <div>
+                <h3 class="text-base font-semibold text-ink">{item.title}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-ink-muted">
+                  {item.summary}
+                </p>
+              </div>
+              <div class="mt-4">
+                <a
+                  href={`/?category=${item.category}`}
+                  class="inline-flex items-center text-xs font-medium text-ink underline-offset-4 hover:underline"
+                >
+                  Browse {item.title} &rarr;
+                </a>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <!-- Interactive Tools & Workflow -->
+    <section
+      aria-labelledby="workflow-heading"
+      class="border-b border-border py-12"
+    >
+      <div class="max-w-2xl">
+        <h2
+          id="workflow-heading"
+          class="text-xl font-semibold tracking-tight text-ink sm:text-2xl"
+        >
+          Tools &amp; Workflow
+        </h2>
+        <p class="mt-2 text-sm text-ink-muted">
+          Select a tool below to see how it fits into the illustration and 2D
+          animation pipeline.
+        </p>
+      </div>
+
+      <div class="mt-6 space-y-3">
+        {
+          workflowTools.map((tool) => (
+            <details
+              open={tool.defaultOpen}
+              class="group rounded-lg border border-border bg-surface transition-colors open:border-ink-muted"
+            >
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left [&::-webkit-details-marker]:hidden">
+                <div>
+                  <span class="text-sm font-semibold text-ink sm:text-base">
+                    {tool.name}
+                  </span>
+                  <span class="mt-0.5 block text-xs text-ink-muted">
+                    {tool.role}
+                  </span>
+                </div>
+                <span
+                  aria-hidden="true"
+                  class="shrink-0 font-mono text-base text-ink-muted transition-transform duration-150 group-open:rotate-45"
+                >
+                  +
+                </span>
+              </summary>
+              <div class="border-t border-border px-5 py-4 text-sm leading-relaxed text-ink-muted">
+                {tool.details}
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Direct Commission CTA -->
+    <section
+      aria-labelledby="cta-heading"
+      class="mt-12 rounded-lg border border-border bg-surface p-6 sm:p-8"
+    >
+      <div class="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+        <div class="max-w-xl">
+          <h2
+            id="cta-heading"
+            class="text-xl font-semibold tracking-tight text-ink"
+          >
+            Interested in commissioning a piece?
+          </h2>
+          <p class="mt-2 text-sm leading-relaxed text-ink-muted">
+            Check current slot availability, commission tiers, and terms of
+            service, or send a direct inquiry.
+          </p>
+        </div>
+
+        <div class="flex shrink-0 flex-wrap items-center gap-3">
+          <a
+            href="/commissions"
+            class="inline-flex items-center justify-center rounded-md bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent-hover"
+          >
+            View Commissions
+          </a>
+          <a
+            href="/"
+            class="inline-flex items-center justify-center rounded-md border border-border bg-canvas px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-ink-muted"
+          >
+            Back to Gallery
+          </a>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
