@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Build output & Astro generated types
+dist/
+.astro/
+
+# Cloudflare Wrangler local state
+.wrangler/
+.dev.vars
+
+# Environment variables (never commit real secrets)
+.env
+.env.*
+!.env.example
+!docs/.env.example
+
+# Artwork source & full-resolution binaries (host on Cloudinary, never commit to Git)
+*.psd
+*.clip
+*.mdp
+*.kra
+src/assets/**/*.{png,jpg,jpeg,webp}
+public/**/*.{png,jpg,jpeg,webp}
+
+# Logs & OS files
+npm-debug.log*
+.DS_Store
+Thumbs.db

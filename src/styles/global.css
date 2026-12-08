@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+@theme {
+  /* Color Palette — Clean, bright, art-forward UI */
+  --color-canvas: #fafafa;
+  --color-surface: #ffffff;
+  --color-ink: #111111;
+  --color-ink-muted: #525252;
+  --color-border: #e5e5e5;
+
+  /* Single restrained accent (dark charcoal) */
+  --color-accent: #18181b;
+  --color-accent-hover: #27272a;
+  --color-accent-foreground: #ffffff;
+
+  /* Commission status indicators */
+  --color-status-open: #059669;
+  --color-status-waitlist: #d97706;
+  --color-status-closed: #737373;
+
+  /* Typography */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  /* Motion */
+  --ease-tactile: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  /* Accessible visible focus rings on all interactive elements */
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

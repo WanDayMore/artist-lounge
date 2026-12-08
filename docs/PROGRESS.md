@@ -1,0 +1,30 @@
+# Build Roadmap & Milestones
+
+## Phase 1: Project Scaffold & Foundation
+- [x] Initialize Astro + TypeScript + React (`@astrojs/react`) + Tailwind CSS v4 (`@tailwindcss/vite`)
+- [x] Add `src/styles/global.css` with `@theme` color/type tokens and `BaseLayout.astro` with `ClientRouter` and OG meta tags
+- [x] Configure `.gitignore`, `.env.example`, and `wrangler.toml`
+- [x] Verify `npm run dev` and `npm run build` pass with zero errors
+
+## Phase 2: Content Layer & Cloudinary Pipeline
+- [ ] Create `src/lib/cloudinary.ts` (fixed `400/800/1200/1600` srcset + `1200x630` OG helper) and `ArtImage.astro`
+- [ ] Configure `src/content.config.ts` with `artworks` collection Zod schema
+- [ ] Upload 4–6 initial pieces to Cloudinary and create matching `src/content/artworks/*.md` files
+- [ ] Verify static build generates `/work/[slug]` pages with valid OG tags
+
+## Phase 3: Interactive Gallery & About Page
+- [ ] Build `GalleryBrowser.tsx` (category/tag filter with URL sync + responsive hover grid)
+- [ ] Build `LightboxModal.tsx` (zoom toggle, keyboard nav, touch swipe, link to detail page)
+- [ ] Build `/about` page (bio, interactive workflow/tools section, social links, CTA)
+- [ ] Verify CLS = 0 and full keyboard navigation
+
+## Phase 4: Interactive Commissions & Edge Backend
+- [ ] Create `src/data/commissions.json` (status, open slots, tiers, add-ons, ToS)
+- [ ] Build `CommissionFlow.tsx` (tier/add-on estimator + dual-mode inquiry form + Turnstile widget handling `astro:page-load`)
+- [ ] Implement `functions/api/commission.ts` (validation, honeypot, Turnstile `siteverify`, Resend REST API)
+- [ ] Test end-to-end submission locally with `npx wrangler pages dev dist`
+
+## Phase 5: Polish & Cloudflare Pages Launch
+- [ ] Run Lighthouse audit (target 95+ Performance, Accessibility, Best Practices, SEO)
+- [ ] Connect GitHub repo to Cloudflare Pages, set production env vars, and configure Turnstile hostnames
+- [ ] Verify live email delivery and OG card previews on Discord and X

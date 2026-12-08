@@ -1,0 +1,121 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import Navbar, { type CommissionStatus } from '../components/Navbar.astro';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  ogImageAlt?: string;
+  ogType?: 'website' | 'article';
+  commissionStatus?: CommissionStatus;
+  noIndex?: boolean;
+}
+
+const SITE_NAME = 'Illumitree';
+const DEFAULT_TITLE = 'Illumitree — Digital Illustrator, Character Designer & 2D Animator';
+const DEFAULT_DESCRIPTION =
+  'Digital illustrator, character designer, and 2D animator crafting anime- and fantasy-inspired character work with dynamic posing, sharp silhouettes, and cel-shaded lighting.';
+
+const {
+  title = DEFAULT_TITLE,
+  description = DEFAULT_DESCRIPTION,
+  ogImage,
+  ogImageAlt = `${SITE_NAME} artwork preview`,
+  ogType = 'website',
+  commissionStatus = 'open',
+  noIndex = false,
+} = Astro.props;
+
+const canonicalUrl = Astro.site
+  ? new URL(Astro.url.pathname, Astro.site).toString()
+  : Astro.url.toString();
+
+const currentYear = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noIndex && <meta name="robots" content="noindex, nofollow" />}
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    {
+      ogImage && (
+        <>
+          <meta property="og:image" content={ogImage} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content={ogImageAlt} />
+        </>
+      )
+    }
+
+    <!-- Twitter / X Card -->
+    <meta
+      name="twitter:card"
+      content={ogImage ? 'summary_large_image' : 'summary'}
+    />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {
+      ogImage && (
+        <>
+          <meta name="twitter:image" content={ogImage} />
+          <meta name="twitter:image:alt" content={ogImageAlt} />
+        </>
+      )
+    }
+
+    <ClientRouter />
+  </head>
+  <body class="flex min-h-dvh flex-col bg-canvas text-ink">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-accent-foreground"
+    >
+      Skip to main content
+    </a>
+
+    <Navbar commissionStatus={commissionStatus} />
+
+    <main id="main-content" class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="border-t border-border bg-surface">
+      <div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <div>
+          <p class="font-medium text-ink">Illumitree</p>
+          <p class="mt-0.5 text-xs text-ink-muted">
+            Digital Illustrator, Character Designer &amp; 2D Animator
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-4 text-xs">
+          <a
+            href="mailto:illumitree.business@gmail.com"
+            class="transition-colors hover:text-ink"
+          >
+            illumitree.business@gmail.com
+          </a>
+          <span aria-hidden="true">&middot;</span>
+          <span>&copy; {currentYear} Illumitree</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
