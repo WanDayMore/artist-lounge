@@ -1,0 +1,93 @@
+{
+  "status": "open",
+  "slots": {
+    "open": null,
+    "total": null,
+    "placeholder": "[FILL IN: e.g., 3 slots]"
+  },
+  "currency": "USD",
+  "turnaround": "1–3 weeks depending on complexity",
+  "paymentPlatforms": [
+    {
+      "region": "International (USD)",
+      "methods": "[FILL IN: e.g., PayPal Invoice, Wise, Ko-fi, VGen]"
+    },
+    {
+      "region": "Local (PHP)",
+      "methods": "[FILL IN: e.g., GCash, Bank Transfer]"
+    }
+  ],
+  "tiers": [
+    {
+      "id": "bust",
+      "name": "Bust / Portrait",
+      "description": "Head-to-shoulders, clean line art & cel shading.",
+      "baseMin": null,
+      "baseMax": null,
+      "pricePlaceholder": "[FILL IN: Base price]"
+    },
+    {
+      "id": "half-body",
+      "name": "Half-Body",
+      "description": "Waist-up character illustration with simple background.",
+      "baseMin": null,
+      "baseMax": null,
+      "pricePlaceholder": "[FILL IN: Base price]"
+    },
+    {
+      "id": "full-body",
+      "name": "Full-Body / Character Design",
+      "description": "Full silhouette, outfit detailing, dynamic pose or turnaround.",
+      "baseMin": null,
+      "baseMax": null,
+      "pricePlaceholder": "[FILL IN: Base price]"
+    }
+  ],
+  "addons": [
+    {
+      "id": "extra-character",
+      "name": "Extra Character",
+      "description": "Additional character rendered in the same scene or sheet.",
+      "pricingType": "percent",
+      "minValue": null,
+      "maxValue": null,
+      "pricePlaceholder": "[FILL IN: e.g., +70%–80% of base]"
+    },
+    {
+      "id": "complex-background",
+      "name": "Complex Background / Props",
+      "description": "Detailed fantasy environment, architecture, or intricate props.",
+      "pricingType": "flat",
+      "minValue": null,
+      "maxValue": null,
+      "pricePlaceholder": "[FILL IN: e.g., +$XX]"
+    },
+    {
+      "id": "commercial-rights",
+      "name": "Commercial Usage Rights",
+      "description": "Streaming, merchandise, book covers, or other monetized projects.",
+      "pricingType": "percent",
+      "minValue": null,
+      "maxValue": null,
+      "pricePlaceholder": "[FILL IN: e.g., +100% of base]"
+    }
+  ],
+  "willDraw": [
+    "Original characters (OCs) and fantasy/RPG designs",
+    "Anime, manga, and video game fanart",
+    "Stylized armor, layered clothing, dynamic action poses"
+  ],
+  "wontDraw": [
+    "Explicit NSFW",
+    "Heavy gore",
+    "Hate imagery",
+    "Realistic mecha",
+    "AI-generated final edits"
+  ],
+  "tos": {
+    "payment": "50% upfront after sketch approval, 50% before final high-res delivery. Invoicing is handled externally—no credit cards are collected on this site.",
+    "turnaround": "1–3 weeks depending on complexity and current queue.",
+    "revisions": "Up to 2 major revisions during the sketch phase; minor color tweaks only after rendering.",
+    "rights": "Personal use by default; commercial licensing (streaming, merch, book covers) negotiated upfront. Artwork may not be used for AI model training or NFTs."
+  }
+}

@@ -1,6 +1,7 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import Navbar, { type CommissionStatus } from '../components/Navbar.astro';
+import { commissionsConfig } from '../lib/commissions';
 import '../styles/global.css';
 
 interface Props {
@@ -24,7 +25,7 @@ const {
   ogImage,
   ogImageAlt = `${SITE_NAME} artwork preview`,
   ogType = 'website',
-  commissionStatus = 'open',
+  commissionStatus = commissionsConfig.status,
   noIndex = false,
 } = Astro.props;
 

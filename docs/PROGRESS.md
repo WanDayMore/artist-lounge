@@ -19,10 +19,10 @@
 - [x] Verify CLS = 0 and full keyboard navigation
 
 ## Phase 4: Interactive Commissions & Edge Backend
-- [ ] Create `src/data/commissions.json` (status, open slots, tiers, add-ons, ToS)
-- [ ] Build `CommissionFlow.tsx` (tier/add-on estimator + dual-mode inquiry form + Turnstile widget handling `astro:page-load`)
-- [ ] Implement `functions/api/commission.ts` (validation, honeypot, Turnstile `siteverify`, Resend REST API)
-- [ ] Test end-to-end submission locally with `npx wrangler pages dev dist`
+- [x] Create `src/data/commissions.json` (status, open slots, tiers, add-ons, ToS)
+- [x] Build `CommissionFlow.tsx` (tier/add-on estimator + dual-mode inquiry form + Turnstile widget handling `astro:page-load`)
+- [x] Implement `functions/api/commission.ts` (validation, honeypot, Turnstile `siteverify`, Resend REST API)
+- [x] Test end-to-end submission locally with `npx wrangler pages dev dist` *(verified `405`, `400`, Turnstile `siteverify`, and Resend call; live inbox delivery awaits real `RESEND_API_KEY` + `COMMISSION_FROM_EMAIL`)*
 
 ## Phase 5: Polish & Cloudflare Pages Launch
 - [ ] Run Lighthouse audit (target 95+ Performance, Accessibility, Best Practices, SEO)

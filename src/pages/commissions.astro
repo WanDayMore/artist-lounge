@@ -1,0 +1,249 @@
+---
+import CommissionFlow from '../components/islands/CommissionFlow';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  commissionsConfig,
+  formatSlotAvailability,
+  type CommissionStatus,
+} from '../lib/commissions';
+
+const statusMeta: Record<
+  CommissionStatus,
+  { badge: string; dotClass: string; textClass: string; summary: string }
+> = {
+  open: {
+    badge: 'Open',
+    dotClass: 'bg-status-open',
+    textClass: 'text-status-open',
+    summary: 'Currently accepting new character design and illustration commissions.',
+  },
+  waitlist: {
+    badge: 'Waitlist',
+    dotClass: 'bg-status-waitlist',
+    textClass: 'text-status-waitlist',
+    summary: 'Current batch is full; inquiries are being queued for the next opening.',
+  },
+  closed: {
+    badge: 'Closed',
+    dotClass: 'bg-status-closed',
+    textClass: 'text-status-closed',
+    summary: 'Commissions are paused for now. General inquiries remain open.',
+  },
+};
+
+const currentStatus = statusMeta[commissionsConfig.status];
+const slotsLabel = formatSlotAvailability(commissionsConfig.slots);
+const turnstileSiteKey =
+  import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '1x00000000000000000000AA';
+---
+
+<BaseLayout
+  title="Commissions & Contact — Illumitree"
+  description="Commission availability, tiers, terms of service, and inquiry form for Illumitree."
+  commissionStatus={commissionsConfig.status}
+>
+  <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+    <!-- Header & Live Status Banner -->
+    <section
+      aria-labelledby="commissions-heading"
+      class="border-b border-border pb-10"
+    >
+      <p class="text-xs font-medium tracking-widest text-ink-muted uppercase">
+        Contact &amp; Commissions
+      </p>
+      <h1
+        id="commissions-heading"
+        class="mt-3 text-3xl font-semibold tracking-tight text-ink sm:text-4xl"
+      >
+        Commissions
+      </h1>
+      <p class="mt-3 max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-base">
+        Character design, digital illustration, and fantasy/RPG character work.
+        Review current availability and terms below, then use the estimator to
+        send an inquiry.
+      </p>
+
+      <!-- Live Status Banner driven by src/data/commissions.json -->
+      <div class="mt-6 grid gap-4 rounded-lg border border-border bg-surface p-5 sm:grid-cols-3 sm:items-center">
+        <div>
+          <div class="inline-flex items-center gap-2 rounded-full border border-border bg-canvas px-3 py-1 text-xs font-medium">
+            <span
+              class:list={['h-2 w-2 rounded-full', currentStatus.dotClass]}
+              aria-hidden="true"
+            />
+            <span class={currentStatus.textClass}>
+              Status: {currentStatus.badge}
+            </span>
+          </div>
+          <p class="mt-2 text-xs leading-relaxed text-ink-muted">
+            {currentStatus.summary}
+          </p>
+        </div>
+
+        <div class="border-t border-border pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5">
+          <p class="text-xs font-medium tracking-wider text-ink-muted uppercase">
+            Open Slots
+          </p>
+          <p class="mt-1 text-sm font-semibold text-ink">{slotsLabel}</p>
+          <p class="mt-0.5 text-xs text-ink-muted">
+            Turnaround: {commissionsConfig.turnaround}
+          </p>
+        </div>
+
+        <div class="border-t border-border pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5">
+          <p class="text-xs font-medium tracking-wider text-ink-muted uppercase">
+            External Payment Platforms
+          </p>
+          <ul class="mt-1 space-y-1 text-xs text-ink-muted">
+            {
+              commissionsConfig.paymentPlatforms.map((platform) => (
+                <li>
+                  <strong class="font-medium text-ink">{platform.region}:</strong>{' '}
+                  {platform.methods}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Estimator & Inquiry Form Island -->
+    <div class="py-10">
+      <CommissionFlow
+        client:idle
+        config={commissionsConfig}
+        turnstileSiteKey={turnstileSiteKey}
+      />
+    </div>
+
+    <!-- Terms of Service Accordion (Native keyboard-accessible <details>) -->
+    <section
+      aria-labelledby="tos-heading"
+      class="border-t border-border pt-10"
+    >
+      <div class="max-w-2xl">
+        <h2
+          id="tos-heading"
+          class="text-xl font-semibold tracking-tight text-ink sm:text-2xl"
+        >
+          Terms of Service
+        </h2>
+        <p class="mt-1.5 text-sm text-ink-muted">
+          Please read before submitting a commission inquiry.
+        </p>
+      </div>
+
+      <div class="mt-6 space-y-3">
+        <details
+          open
+          class="group rounded-lg border border-border bg-surface transition-colors open:border-ink-muted"
+        >
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left [&::-webkit-details-marker]:hidden">
+            <span class="text-sm font-semibold text-ink sm:text-base">
+              Will Draw / Won't Draw
+            </span>
+            <span
+              aria-hidden="true"
+              class="shrink-0 font-mono text-base text-ink-muted transition-transform duration-150 group-open:rotate-45"
+            >
+              +
+            </span>
+          </summary>
+          <div class="grid gap-6 border-t border-border px-5 py-4 text-sm sm:grid-cols-2">
+            <div>
+              <h3 class="text-xs font-semibold tracking-wider text-status-open uppercase">
+                Will Draw
+              </h3>
+              <ul class="mt-2 space-y-1.5 text-ink-muted">
+                {
+                  commissionsConfig.willDraw.map((item) => (
+                    <li class="flex items-start gap-2">
+                      <span class="text-status-open" aria-hidden="true">
+                        &bull;
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+            <div>
+              <h3 class="text-xs font-semibold tracking-wider text-ink-muted uppercase">
+                Won't Draw
+              </h3>
+              <ul class="mt-2 space-y-1.5 text-ink-muted">
+                {
+                  commissionsConfig.wontDraw.map((item) => (
+                    <li class="flex items-start gap-2">
+                      <span aria-hidden="true">&bull;</span>
+                      <span>{item}</span>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+          </div>
+        </details>
+
+        <details class="group rounded-lg border border-border bg-surface transition-colors open:border-ink-muted">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left [&::-webkit-details-marker]:hidden">
+            <span class="text-sm font-semibold text-ink sm:text-base">
+              Payment Terms
+            </span>
+            <span
+              aria-hidden="true"
+              class="shrink-0 font-mono text-base text-ink-muted transition-transform duration-150 group-open:rotate-45"
+            >
+              +
+            </span>
+          </summary>
+          <div class="border-t border-border px-5 py-4 text-sm leading-relaxed text-ink-muted">
+            {commissionsConfig.tos.payment}
+          </div>
+        </details>
+
+        <details class="group rounded-lg border border-border bg-surface transition-colors open:border-ink-muted">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left [&::-webkit-details-marker]:hidden">
+            <span class="text-sm font-semibold text-ink sm:text-base">
+              Turnaround &amp; Revisions
+            </span>
+            <span
+              aria-hidden="true"
+              class="shrink-0 font-mono text-base text-ink-muted transition-transform duration-150 group-open:rotate-45"
+            >
+              +
+            </span>
+          </summary>
+          <div class="space-y-2 border-t border-border px-5 py-4 text-sm leading-relaxed text-ink-muted">
+            <p>
+              <strong class="font-medium text-ink">Turnaround:</strong>{' '}
+              {commissionsConfig.tos.turnaround}
+            </p>
+            <p>
+              <strong class="font-medium text-ink">Revisions:</strong>{' '}
+              {commissionsConfig.tos.revisions}
+            </p>
+          </div>
+        </details>
+
+        <details class="group rounded-lg border border-border bg-surface transition-colors open:border-ink-muted">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left [&::-webkit-details-marker]:hidden">
+            <span class="text-sm font-semibold text-ink sm:text-base">
+              Usage Rights &amp; AI Policy
+            </span>
+            <span
+              aria-hidden="true"
+              class="shrink-0 font-mono text-base text-ink-muted transition-transform duration-150 group-open:rotate-45"
+            >
+              +
+            </span>
+          </summary>
+          <div class="border-t border-border px-5 py-4 text-sm leading-relaxed text-ink-muted">
+            {commissionsConfig.tos.rights}
+          </div>
+        </details>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
